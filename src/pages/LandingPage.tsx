@@ -33,6 +33,17 @@ const LandingPage = () => {
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  const handleInstitutionChange = (selectedInstId: string) => {
+    setInstId(selectedInstId);
+    if (selectedInstId) {
+      // 기관 선택 시 해당 기관의 데모 인증 코드(6자리)를 자동 입력
+      const autoCode = `2026${selectedInstId.padStart(2, '0')}`.slice(0, 6);
+      setOtp(autoCode.split(''));
+    } else {
+      setOtp(new Array(6).fill(''));
+    }
+  };
+
   useEffect(() => {
     const fetchInstitutions = async () => {
       try {
@@ -118,7 +129,7 @@ const LandingPage = () => {
                   <select
                       className='w-full bg-[#2A2A2A] text-gray-300 text-sm rounded-lg p-4 pr-10 appearance-none outline-none focus:ring-1 focus:ring-gray-500 transition-all cursor-pointer'
                       value={instId}
-                      onChange={(e) => setInstId(e.target.value)}
+                      onChange={(e) => handleInstitutionChange(e.target.value)}
                   >
                     <option value='' disabled>
                       해당하는 기관을 선택해주세요
@@ -167,7 +178,7 @@ const LandingPage = () => {
                 인증하기
               </button>
               <p className='text-xs text-gray-500 text-center'>
-                로컬 체험 모드: 기관 선택 후 임의의 6자리 숫자(예: 123456)로 바로 입장할 수 있습니다.
+                로컬 체험 모드: 기관을 선택하면 인증 코드가 자동으로 입력됩니다.
               </p>
             </form>
           </div>
