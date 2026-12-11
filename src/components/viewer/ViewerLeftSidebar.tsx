@@ -1,6 +1,6 @@
 import { Suspense, useState, useMemo, memo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Environment, useGLTF } from '@react-three/drei';
+import { OrbitControls, Environment, Lightformer, useGLTF } from '@react-three/drei';
 import { ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { ModelViewer } from '@/components/three/ModelViewer';
 import { useViewerStore } from '@/store/viewerStore';
@@ -84,8 +84,11 @@ const ViewerLeftSidebar = ({
         <div className='relative w-full h-32 bg-surface rounded-lg border border-blue-500/30 flex items-center justify-center overflow-hidden'>
           <Canvas camera={{ position: [10, 10, 10], fov: 50 }}>
             <Suspense fallback={null}>
-              <Environment preset='city' />
-              <ambientLight intensity={0.5} />
+              <Environment resolution={128}>
+                <Lightformer intensity={2} position={[0, 8, 2]} scale={[10, 6, 1]} rotation={[Math.PI / 2, 0, 0]} />
+                <Lightformer intensity={1.2} position={[6, 4, 6]} scale={[6, 6, 1]} color='#dbeafe' target={[0, 0, 0]} />
+              </Environment>
+              <ambientLight intensity={0.6} />
               <directionalLight position={[5, 10, 5]} intensity={1.5} />
               <ModelViewer models={objectData.models} assemblyProgress={0} />
               <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.5} />

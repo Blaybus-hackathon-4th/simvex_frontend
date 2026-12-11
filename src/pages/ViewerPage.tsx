@@ -1,6 +1,6 @@
 import { Suspense, useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Environment, ContactShadows, Html } from '@react-three/drei';
+import { OrbitControls, Environment, Lightformer, ContactShadows, Html } from '@react-three/drei';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, Share2 } from 'lucide-react';
 import { ModelViewer } from '@/components/three/ModelViewer';
@@ -189,9 +189,15 @@ const ViewerPage = () => {
               </Html>
             }
           >
-            <Environment preset='city' />
-            <ambientLight intensity={0.5} />
-            <directionalLight position={[5, 10, 5]} intensity={1.5} castShadow />
+            <Environment resolution={256}>
+              <Lightformer intensity={2.2} position={[0, 8, 2]} scale={[12, 6, 1]} rotation={[Math.PI / 2, 0, 0]} />
+              <Lightformer intensity={1.5} position={[8, 4, 6]} scale={[8, 8, 1]} color='#dbeafe' target={[0, 0, 0]} />
+              <Lightformer intensity={1.2} position={[-8, 3, -4]} scale={[8, 8, 1]} color='#cffafe' target={[0, 0, 0]} />
+              <Lightformer intensity={0.8} position={[0, -6, 0]} scale={[14, 14, 1]} rotation={[-Math.PI / 2, 0, 0]} color='#1e293b' />
+            </Environment>
+            <ambientLight intensity={0.6} />
+            <hemisphereLight intensity={0.5} color='#e0f2fe' groundColor='#111827' />
+            <directionalLight position={[5, 10, 5]} intensity={1.6} castShadow />
             <ModelViewer models={objectData.models} assemblyProgress={sliderValue / 100} interactive />
             <ContactShadows position={[0, -2, 0]} opacity={0.4} blur={2} />
             <OrbitControls minDistance={3} maxDistance={25} />
