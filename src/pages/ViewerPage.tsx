@@ -40,11 +40,15 @@ const ViewerPage = () => {
   /** 학습/퀴즈/스토리지 모두 이 키로 통일 */
   const objectKey = String(id ?? '');
 
-  const { sliderValue, setSliderValue, selectedPartId, setSelectedPartId } = useViewerStore();
+  const { sliderValue, setSliderValue, selectedPartId, setSelectedPartId, resetViewer } = useViewerStore();
   const addPartInteraction = useLearningStore((s) => s.addPartInteraction);
 
   const [objectData, setObjectData] = useState<ObjectDetailResult | null>(null);
   const [componentData, setComponentData] = useState<ComponentDetailResult | null>(null);
+
+  useEffect(() => {
+    resetViewer();
+  }, [objectKey, resetViewer]);
 
   useEffect(() => {
     const fetchObjectDetail = async () => {
@@ -54,8 +58,6 @@ const ViewerPage = () => {
         const res = await callApi<{ result: ObjectDetailResult }>(`/objects/${objectKey}/details`, HttpMethod.GET);
 
         if (res?.result) {
-          const componentModels = res.result.models.slice(1);
-
           const FOLDER_MAP: Record<string, string> = {
             '1': 'v4_engine',
             '2': 'drone',
@@ -68,10 +70,16 @@ const ViewerPage = () => {
 
           const folderName = FOLDER_MAP[objectKey] || 'v4_engine';
 
-          const localModels = componentModels.map((model) => {
+          const localModels = res.result.models.map((model) => {
+            if (model.modelUrl.startsWith('/models/')) {
+              return model;
+            }
             const fileName = model.modelUrl.split('/').pop() ?? '';
             const cleanFileName = decodeURIComponent(fileName.replace(/\+/g, ' '));
-            return { ...model, modelUrl: `/models/${folderName}/${cleanFileName}` };
+            return {
+              ...model,
+              modelUrl: `/models/${encodeURIComponent(folderName)}/${encodeURIComponent(cleanFileName)}`,
+            };
           });
 
           setObjectData({ ...res.result, models: localModels });
@@ -102,7 +110,7 @@ const ViewerPage = () => {
 
       try {
         const res = await callApi<{ result: ComponentDetailResult }>(
-          `/api/v1/objects/components/${componentId}`,
+          `/objects/components/${componentId}`,
           HttpMethod.GET
         );
 
@@ -150,7 +158,14 @@ const ViewerPage = () => {
           </h1>
         </div>
         <div className='flex items-center gap-3 pointer-events-auto'>
-          <button className='p-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white shadow-lg transition'>
+          <button
+            onClick={() => {
+              navigator.clipboard?.writeText(window.location.href);
+              alert('현재 3D 뷰어 링크가 클립보드에 복사되었습니다.');
+            }}
+            className='p-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white shadow-lg transition cursor-pointer'
+            title='링크 공유'
+          >
             <Share2 size={18} />
           </button>
         </div>
@@ -170,16 +185,16 @@ const ViewerPage = () => {
           <Suspense
             fallback={
               <Html center>
-                <div className='text-blue-400 animate-pulse'>Loading Engine...</div>
+                <div className='text-blue-400 animate-pulse'>Loading 3D Model...</div>
               </Html>
             }
           >
             <Environment preset='city' />
             <ambientLight intensity={0.5} />
             <directionalLight position={[5, 10, 5]} intensity={1.5} castShadow />
-            <ModelViewer models={objectData.models} assemblyProgress={sliderValue / 100} />
+            <ModelViewer models={objectData.models} assemblyProgress={sliderValue / 100} interactive />
             <ContactShadows position={[0, -2, 0]} opacity={0.4} blur={2} />
-            <OrbitControls minDistance={5} maxDistance={20} />
+            <OrbitControls minDistance={3} maxDistance={25} />
           </Suspense>
         </Canvas>
       </main>

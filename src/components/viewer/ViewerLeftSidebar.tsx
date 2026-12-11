@@ -1,8 +1,9 @@
-import { Suspense, useState, memo } from 'react';
+import { Suspense, useState, useMemo, memo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, useGLTF } from '@react-three/drei';
-import { ChevronDown, ChevronRight, Eye } from 'lucide-react';
+import { ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { ModelViewer } from '@/components/three/ModelViewer';
+import { useViewerStore } from '@/store/viewerStore';
 import type { ObjectDetailResult } from '@/types';
 
 interface ViewerSidebarProps {
@@ -46,13 +47,14 @@ function buildThumbUrl(folderName: string, cleanFileName: string) {
 /** GLB 썸네일 컴포넌트 (작은 3D 미리보기) */
 const PartThumb = memo(({ url }: { url: string }) => {
   const { scene } = useGLTF(url);
+  const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   return (
     <Canvas className='w-10 h-10' camera={{ position: [1.8, 1.6, 1.8], fov: 40 }} gl={{ antialias: true, alpha: true }}>
       <Suspense fallback={null}>
         <ambientLight intensity={0.8} />
         <directionalLight position={[3, 3, 3]} intensity={1.2} />
-        <primitive object={scene} />
+        <primitive object={clonedScene} />
         <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
       </Suspense>
     </Canvas>
@@ -70,6 +72,8 @@ const ViewerLeftSidebar = ({
 }: ViewerSidebarProps) => {
   const [isListOpen, setIsListOpen] = useState(true);
   const toggleList = () => setIsListOpen((v) => !v);
+  const hiddenPartIds = useViewerStore((state) => state.hiddenPartIds);
+  const togglePartVisibility = useViewerStore((state) => state.togglePartVisibility);
 
   const folderName = getFolderName(objectId);
 
@@ -175,14 +179,19 @@ const ViewerLeftSidebar = ({
 
                 {/* Eye */}
                 <button
-                  className={`p-1.5 rounded-md transition-colors shrink-0
-                    ${isSelected ? 'text-gray-300 hover:text-white hover:bg-white/10' : 'text-gray-600 hover:text-gray-300'}`}
+                  className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer
+                    ${hiddenPartIds.includes(model.modelId.toString())
+                      ? 'text-red-400 hover:text-red-300 hover:bg-white/10'
+                      : isSelected
+                        ? 'text-gray-300 hover:text-white hover:bg-white/10'
+                        : 'text-gray-600 hover:text-gray-300'}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    console.log(`Toggle visibility for ${model.modelId}`);
+                    togglePartVisibility(model.modelId.toString());
                   }}
+                  title={hiddenPartIds.includes(model.modelId.toString()) ? '부품 표시' : '부품 숨기기'}
                 >
-                  <Eye size={16} />
+                  {hiddenPartIds.includes(model.modelId.toString()) ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
 
                 {isSelected && (
