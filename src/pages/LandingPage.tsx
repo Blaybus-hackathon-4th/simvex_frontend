@@ -166,6 +166,9 @@ const LandingPage = () => {
               >
                 인증하기
               </button>
+              <p className='text-xs text-gray-500 text-center'>
+                로컬 체험 모드: 기관 선택 후 임의의 6자리 숫자(예: 123456)로 바로 입장할 수 있습니다.
+              </p>
             </form>
           </div>
         </div>

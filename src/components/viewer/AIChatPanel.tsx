@@ -165,7 +165,7 @@ const AIChatPanel = ({ objectId }: AIChatPanelProps) => {
       let aiResponded = false;
 
       while (attempts < maxAttempts) {
-        await wait(2000);
+        await wait(350);
         attempts++;
 
         const sessions = await fetchChatHistory();

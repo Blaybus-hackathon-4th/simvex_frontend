@@ -121,6 +121,42 @@ const ViewerRightSidebar = ({
                       : objectData.discription.objectContent}
                   </p>
 
+                  {/* 전체 오브젝트 원리/장점/제약 표시 */}
+                  {!selectedPartId && (
+                    <div className='mt-6 space-y-5'>
+                      {objectData.discription.principle.length > 0 && (
+                        <div className='p-4 bg-[#1e1e1e] border border-white/5 rounded-xl space-y-2'>
+                          <h4 className='text-xs font-bold text-blue-400'>핵심 작동 원리</h4>
+                          <ul className='space-y-1.5 text-xs text-gray-300 leading-relaxed list-disc pl-4'>
+                            {objectData.discription.principle.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {objectData.discription.structuralAdvantages.length > 0 && (
+                        <div className='p-4 bg-[#1e1e1e] border border-white/5 rounded-xl space-y-2'>
+                          <h4 className='text-xs font-bold text-emerald-400'>구조적 장점</h4>
+                          <ul className='space-y-1.5 text-xs text-gray-300 leading-relaxed list-disc pl-4'>
+                            {objectData.discription.structuralAdvantages.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {objectData.discription.designConstraints.length > 0 && (
+                        <div className='p-4 bg-[#1e1e1e] border border-white/5 rounded-xl space-y-2'>
+                          <h4 className='text-xs font-bold text-amber-400'>설계 제약 및 고려사항</h4>
+                          <ul className='space-y-1.5 text-xs text-gray-300 leading-relaxed list-disc pl-4'>
+                            {objectData.discription.designConstraints.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* 상세 패널 (닫기 버튼 등 포함) */}
                   {selectedPartId && componentData && (
                     <div className='mt-8 pt-8 border-t border-white/10 space-y-4'>
@@ -130,6 +166,16 @@ const ViewerRightSidebar = ({
                           <span className='text-gray-500 text-xs'>{componentData.componentId}</span>
                         </div>
                       </div>
+                      {componentData.elements.length > 0 && (
+                        <div className='space-y-3'>
+                          {componentData.elements.map((el, idx) => (
+                            <div key={idx} className='p-4 bg-[#1e1e1e] border border-white/5 rounded-xl'>
+                              <div className='text-xs font-bold text-cyan-400 mb-1'>{el.elementName}</div>
+                              <p className='text-xs text-gray-300 leading-relaxed'>{el.elementContent}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       <button
                         onClick={() => setSelectedPartId(null)}
                         className='w-full mt-8 py-3 bg-[#2a2a2a] hover:bg-[#333] text-gray-300 text-xs rounded-lg transition border border-white/5 flex items-center justify-center gap-2 cursor-pointer'
